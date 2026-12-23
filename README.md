@@ -17,7 +17,7 @@
 ![Code size](https://img.shields.io/github/languages/code-size/adityatriand/mandor)
 ![Top language](https://img.shields.io/github/languages/top/adityatriand/mandor)
 
-[Features](#features) · [Install](#install) · [Usage](#usage) · [Stats](#stats) · [Settings](#settings) · [Development](#development) · [Architecture](#architecture)
+[Features](#features) · [Install](#install) · [Usage](#usage) · [Stats](#stats) · [Settings](#settings) · [Development](#development) · [Architecture](#architecture) · [Contributing](#contributing)
 
 </div>
 
@@ -187,9 +187,22 @@ flowchart LR
     History --> Dash[DashboardView]
 ```
 
-## Roadmap ideas
+## Contributing
 
-- Pet that levels up with daily focus streaks
-- Launch at login
-- Turn on Do Not Disturb during focus (via Shortcuts)
-- Optional auto-start toggle between phases
+Issues and pull requests are welcome.
+
+1. **Open an issue first** for anything bigger than a small fix, so we can agree on the approach.
+2. **Fork and branch** from `main`, e.g. `feature/launch-at-login` or `fix/pet-position`.
+3. **Make the change:**
+   - Keep it small and native. No third-party packages unless there is no other way.
+   - Match the existing style: SwiftUI views, `ObservableObject` models, comments only for the *why*.
+   - Don't use `@State` or `@Observable`. They don't compile with the Command Line Tools ([Notes](#notes)).
+4. **Check it:**
+   ```sh
+   swift build                 # must compile without errors
+   ./scripts/build-dmg.sh      # run the bundled app to test notifications and the pet
+   ```
+   Test what you touched in the running app, on two screens if it involves the pet.
+5. **Open a pull request** against `main`. Say what changed and why, how you tested it, and add a screenshot for UI changes.
+
+Please don't commit `.build/`. Leave `dist/Mandor.dmg` alone too; it's rebuilt and committed when a version is cut.
