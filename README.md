@@ -13,11 +13,12 @@
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0a84ff)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-2ea44f)
 ![Offline](https://img.shields.io/badge/works-100%25%20offline-2ea44f)
+![License](https://img.shields.io/badge/license-MIT-blue)
 ![Last commit](https://img.shields.io/github/last-commit/adityatriand/mandor)
 ![Code size](https://img.shields.io/github/languages/code-size/adityatriand/mandor)
 ![Top language](https://img.shields.io/github/languages/top/adityatriand/mandor)
 
-[Features](#features) · [Install](#install) · [Usage](#usage) · [Stats](#stats) · [Settings](#settings) · [Development](#development) · [Architecture](#architecture) · [Contributing](#contributing)
+[Features](#features) · [Install](#install) · [Usage](#usage) · [Stats](#stats) · [Settings](#settings) · [Development](#development) · [Architecture](#architecture) · [Contributing](#contributing) · [License](#license)
 
 </div>
 
@@ -206,3 +207,7 @@ Issues and pull requests are welcome.
 5. **Open a pull request** against `main`. Say what changed and why, how you tested it, and add a screenshot for UI changes.
 
 Please don't commit `.build/`. Leave `dist/Mandor.dmg` alone too; it's rebuilt and committed when a version is cut.
+
+## License
+
+[MIT](LICENSE) © 2026 Aditya Tri Ananda. Contributions are accepted under the same license.
