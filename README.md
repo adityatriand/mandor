@@ -66,7 +66,7 @@
 
 ## Install
 
-1. [Build the DMG](#build-the-dmg), or download `Mandor.dmg` from [Releases](https://github.com/adityatriand/mandor/releases) once one is published.
+1. Download [`dist/Mandor.dmg`](dist/Mandor.dmg) from this repo (Apple Silicon), or [build it yourself](#build-the-dmg).
 2. Open the DMG and drag **Mandor** onto **Applications**.
 3. First launch: **right-click Mandor → Open**. The app is only ad-hoc signed (not notarized), so macOS asks once.
 4. Allow notifications when asked.
