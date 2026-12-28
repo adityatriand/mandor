@@ -26,8 +26,6 @@
 
 ## Screenshots
 
-<!-- TODO: add screenshots to docs/screenshots/ -->
-
 | Timer | The foreman | Dashboard |
 | :-: | :-: | :-: |
 | ![Timer](docs/screenshots/timer.png) | ![The foreman on the desktop](docs/screenshots/foreman.png) | ![Dashboard stats](docs/screenshots/dashboard.png) |
@@ -35,9 +33,7 @@
 
 ## Download
 
-<!-- TODO: link the public "Mandor updates" Drive folder -->
-
-Get `Mandor-macos-aarch64.dmg` (Apple Silicon) from the Mandor updates folder. Once installed, **Check for Updates** keeps it current.
+**[Download Mandor for macOS](https://drive.google.com/drive/folders/1VvMuvv8fxScaGOu3EPU-NYzx2G3mh5RP)** (Google Drive folder; get `Mandor-macos-aarch64.dmg`, for Apple Silicon). Once installed, **Check for Updates** keeps it current.
 
 1. Open the DMG and drag **Mandor** onto **Applications**.
 2. First launch: **right-click Mandor → Open**. The app is only ad-hoc signed (not notarized), so macOS asks once.
