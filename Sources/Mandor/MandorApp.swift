@@ -76,6 +76,9 @@ struct MandorApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     // With the pet out, the pet is the way in, so the main window starts hidden.
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { note in
+            if let window = note.object as? NSWindow, MainWindow.isMain(window) { MainWindow.becomeAccessory() }
+        }
         guard UserDefaults.standard.object(forKey: SettingsStore.Key.showPet) as? Bool ?? true else { return }
         // Async: SwiftUI puts the window up right after launch finishes.
         DispatchQueue.main.async { MainWindow.hide() }
@@ -96,6 +99,7 @@ enum MainWindow {
     // ContentView's @AppStorage picks up the tab change.
     static func show(tab: String? = nil) {
         if let tab { UserDefaults.standard.set(tab, forKey: tabKey) }
+        NSApp.setActivationPolicy(.regular)
         if let open { open() } else { window?.makeKeyAndOrderFront(nil) }
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -103,10 +107,21 @@ enum MainWindow {
     // Ordered out rather than closed, so the window and the captured `open` stay alive.
     static func hide() {
         window?.orderOut(nil)
+        becomeAccessory()
+    }
+
+    // No Dock icon while the window is closed: only an accessory app can show the pet's menu and alerts
+    // over another app's full-screen Space. The Dock icon comes back with the window.
+    static func becomeAccessory() {
+        NSApp.setActivationPolicy(.accessory)
+    }
+
+    static func isMain(_ window: NSWindow) -> Bool {
+        window.identifier?.rawValue.hasPrefix(id) == true
     }
 
     private static var window: NSWindow? {
-        NSApp.windows.first { $0.identifier?.rawValue.hasPrefix(id) == true }
+        NSApp.windows.first(where: isMain)
     }
 }
 
@@ -114,10 +129,7 @@ struct OpenMainButton: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("Open Mandor") {
-            openWindow(id: MainWindow.id)
-            NSApp.activate(ignoringOtherApps: true)
-        }
+        Button("Open Mandor") { MainWindow.show() }
         .onAppear { MainWindow.open = { openWindow(id: MainWindow.id) } }
     }
 }
