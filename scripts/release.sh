@@ -74,9 +74,12 @@ echo "Pushed $next."
 
 if [[ "$mode" == manual ]]; then
   cp dist/Mandor.dmg "$DOWNLOADS/$ASSET"
-  printf '%s\n%s=%s\n' "$next" "$KEY" "<Drive file id of $ASSET>" > "$DOWNLOADS/version.txt"
+  # The DMG keeps its Drive id when replaced in place, so reuse the id from the live version.txt (public, no rclone needed).
+  file_id=$(grep -o 'versionFileID = "[^"]*"' Sources/Mandor/Services/Updater.swift | cut -d'"' -f2)
+  dmg_id=$(curl -sL "https://drive.usercontent.google.com/download?id=$file_id&export=download&confirm=t" | sed -n "s/^$KEY=\([A-Za-z0-9_-]*\)$/\1/p")
+  printf '%s\n%s=%s\n' "$next" "$KEY" "${dmg_id:-PASTE_THE_DRIVE_FILE_ID_OF_$ASSET}" > "$DOWNLOADS/version.txt"
   echo "In the Drive folder, replace $ASSET with ~/Downloads/$ASSET (Manage versions → Upload new version, so the id stays)."
-  echo "Then put $next on the first line of version.txt there. ~/Downloads/version.txt shows the full format."
+  echo "Then replace version.txt there with ~/Downloads/version.txt the same way.${dmg_id:+ It already holds the DMG id $dmg_id.}"
   echo "With the rclone remote set up, ./scripts/release.sh --finish does the version.txt step instead."
 else
   rclone copyto dist/Mandor.dmg "$REMOTE:$ASSET"
