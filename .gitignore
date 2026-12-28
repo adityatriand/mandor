@@ -1,4 +1,3 @@
 .build/
-dist/*
-!dist/Mandor.dmg
+dist/
 .DS_Store
