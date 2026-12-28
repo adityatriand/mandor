@@ -7,7 +7,7 @@
 **A native macOS Pomodoro timer with a little foreman who keeps you on task.**<br />
 *Mandor* is Indonesian for the foreman on a construction site. He hammers while you focus, drinks coffee on your breaks, and complains when you open something you shouldn't.
 
-![Version](https://img.shields.io/badge/version-0.1.0-f59e0b)
+![Version](https://img.shields.io/badge/version-0.2.0-f59e0b)
 ![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-1b1b2f?logo=apple&logoColor=white)
 ![Offline](https://img.shields.io/badge/works-offline-2ea44f)
 ![License](https://img.shields.io/badge/license-MIT-blue)
