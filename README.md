@@ -9,7 +9,7 @@
 
 ![Version](https://img.shields.io/badge/version-0.1.0-f59e0b)
 ![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-1b1b2f?logo=apple&logoColor=white)
-![Offline](https://img.shields.io/badge/works-100%25%20offline-2ea44f)
+![Offline](https://img.shields.io/badge/works-offline-2ea44f)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 [Screenshots](#screenshots) · [Download](#download) · [Features](#features) · [Usage](#usage) · [Stats](#stats) · [Settings](#settings) · [Contributing](#contributing) · [License](#license)
@@ -21,7 +21,7 @@
 ## Why Mandor
 
 - **A pet that does something.** His mood follows the timer, and during focus he notices when a distracting app is in front.
-- **Private.** No accounts, no servers, no analytics. History and settings stay on your Mac.
+- **Private.** No accounts, no servers, no analytics. History and settings stay on your Mac. It only goes online when you press **Check for Updates**.
 - **Small and native.** A ~750 KB app with no third-party packages.
 
 ## Screenshots
@@ -35,15 +35,15 @@
 
 ## Download
 
-<!-- TODO: publish first release -->
+<!-- TODO: link the public "Mandor updates" Drive folder -->
 
-**[Download the latest release](https://github.com/adityatriand/mandor/releases/latest)**, or take [`dist/Mandor.dmg`](dist/Mandor.dmg) from this repo (Apple Silicon).
+Get `Mandor-macos-aarch64.dmg` (Apple Silicon) from the Mandor updates folder. Once installed, **Check for Updates** keeps it current.
 
 1. Open the DMG and drag **Mandor** onto **Applications**.
 2. First launch: **right-click Mandor → Open**. The app is only ad-hoc signed (not notarized), so macOS asks once.
 3. Allow notifications when asked.
 
-Requires **macOS 14 Sonoma** or later. The DMG is built for the Mac that builds it (Apple Silicon here). To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Requires **macOS 14 Sonoma** or later. To build it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Features
 
@@ -62,13 +62,17 @@ Requires **macOS 14 Sonoma** or later. The DMG is built for the Mac that builds 
 - **Moods.** Asleep when idle, hammering during focus, coffee on breaks and pauses, bouncing with sparkles when a phase ends, frowning when you're distracted.
 - **Speech lines.** Mixed Indonesian and English, e.g. *"Istirahat dulu, Bos!"*, *"Helm dipakai, gas lagi!"*, *"Nanti aja buka TV-nya."*
 - **Follows you.** With two screens, he moves to the screen of the window you're using, keeping the corner offset you gave him.
-- **Controls.** Double-click to start or pause; right-click for Start/Pause, Skip, +5 min, Reset, Hide.
+- **Run everything from him.** Double-click to start or pause. Right-click to stop, skip, add 5 minutes, set the task, turn on Strict Focus, open the timer or dashboard, or hide him.
+- **Ask how you're doing.** Right-click → **How Am I Doing?** and he tells you today's sessions and focus time, the last 7 days, and your top task.
+- **The pet is the front door.** While he's out, Mandor starts with only the pet; the timer window opens when you ask for it.
 
 ### Distraction check
 
 - **Distracting apps.** Mark apps such as Discord, Steam, Apple TV or Spotify. While one is in front during focus, he complains.
 - **Focus apps.** Or flip it: register your work apps (Telegram, VS Code, Terminal…), and anything else in front counts as a distraction.
 - **Any app.** The list shows open apps, and **Add App…** picks any app from `/Applications`, even closed ones.
+
+- **Strict Focus.** Turn it on from the pet's menu or Settings, and during focus a distracting app is hidden the moment it comes to the front, with a word from the foreman.
 
 > [!NOTE]
 > Mandor sees which **app** is in front, not which website. YouTube in Chrome counts as "Chrome".
@@ -83,12 +87,15 @@ Requires **macOS 14 Sonoma** or later. The DMG is built for the Mac that builds 
 | To… | Do this |
 | :-- | :-- |
 | Start or pause | **Start** in the window, Return in the task field, double-click the pet, or the menu bar menu |
-| Name what you're doing | Type in *What are you working on?* before starting |
+| Name what you're doing | Right-click the pet → **Set Task…**, or type in *What are you working on?* in the window |
+| Stop | Right-click the pet → **Stop**, or **Reset** in the window |
+| Block distractions | Right-click the pet → **Strict Focus** |
+| See your stats | Right-click the pet → **How Am I Doing?** or **Open Dashboard** |
 | Skip a phase / add time | **Skip** or **+5 min** under the timer, in the pet's right-click menu, or in the menu bar menu |
 | Open settings | The gear at the window's top-right, **Settings…** in the menu bar menu, or **⌘,** |
 | Move the pet | Drag him; he remembers the spot |
 | Hide the pet | Right-click → **Hide Mandor**, or the menu bar menu |
-| Get the window back | Click Mandor in the Dock, or **Open Mandor** in the menu bar menu |
+| Open the timer window | Right-click the pet → **Open Timer**, click Mandor in the Dock, or **Open Mandor** in the menu bar menu |
 
 ## Stats
 
@@ -123,6 +130,10 @@ Duration changes apply from the next phase.
 | Settings and window positions | `defaults read com.mandor.app` |
 
 Each session stores its start time, length, phase and task name. Export or import history as JSON through the clipboard in Settings → History. Import and Clear ask before replacing anything.
+
+### Updates
+
+**Check for Updates** (menu bar menu, or Settings → Updates) is the only time Mandor goes online. It reads a small version file from a public Google Drive folder and, if a newer version is there and you agree, downloads it, replaces the app and reopens it. Nothing about you or your sessions is sent.
 
 ## Contributing
 

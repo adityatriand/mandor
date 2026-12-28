@@ -10,10 +10,45 @@ enum PetLines {
     static let focusDone = ["Istirahat dulu, Bos!", "Kerja bagus! Ngopi dulu.", "Nice work! Stretch a bit.", "Mantap! Take five.", "Tukang juga butuh rehat."]
     static let breakDone = ["Ayo lanjut, Bos!", "Back to the site!", "Helm dipakai, gas lagi!", "Break's over, let's build.", "Semangat! One more."]
     static let distracted = ["Eh, fokus dulu, Bos!", "Nanti aja buka %@-nya.", "%@? After this session!", "Not now, back to work!", "Bos, kerjaan belum beres!"]
+    static let blocked = ["%@ disimpan dulu, Bos!", "No %@ during focus!", "Nope. Back to work!", "%@ nanti aja ya."]
 
     // Same line for the whole moment, a different one next time.
     static func pick(_ lines: [String], at date: Date, _ name: String = "") -> String {
         String(format: lines[Int(date.timeIntervalSince1970) % lines.count], name)
+    }
+}
+
+// What the pet says on request (stats), shown for a few seconds over the usual caption.
+final class PetSpeech: ObservableObject {
+    @Published private(set) var line: String?
+    @Published private(set) var until = Date.distantPast
+
+    func say(_ text: String, for seconds: TimeInterval = 6) {
+        line = text
+        until = Date().addingTimeInterval(seconds)
+    }
+
+    func current(at date: Date) -> String? {
+        date < until ? line : nil
+    }
+}
+
+enum PetPrompt {
+    // NSAlert, since the borderless pet panel cannot hold a focused text field.
+    static func taskName(_ current: String) -> String? {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = "What are you working on?"
+        alert.informativeText = "Mandor saves it with every focus session."
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        field.stringValue = current
+        field.placeholderString = "Task name"
+        alert.accessoryView = field
+        alert.addButton(withTitle: "Save")
+        alert.addButton(withTitle: "Cancel")
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
+        return field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
@@ -149,6 +184,8 @@ struct PetView: View {
     @EnvironmentObject var timer: PomodoroTimer
     @EnvironmentObject var settings: SettingsStore
     @EnvironmentObject var distraction: DistractionWatcher
+    @EnvironmentObject var history: HistoryManager
+    @EnvironmentObject var speech: PetSpeech
     let drag: (_ ended: Bool) -> Void
 
     var body: some View {
@@ -158,7 +195,7 @@ struct PetView: View {
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                    .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -172,9 +209,18 @@ struct PetView: View {
         .gesture(DragGesture().onChanged { _ in drag(false) }.onEnded { _ in drag(true) })
         .contextMenu {
             Button(timer.isRunning ? "Pause" : "Start") { timer.toggle() }
+            Button("Stop") { timer.reset() }.disabled(timer.phase == .idle)
             Button("Skip") { timer.skip() }.disabled(timer.phase == .idle)
             Button("+5 min") { timer.addFiveMinutes() }.disabled(timer.phase == .idle)
-            Button("Reset") { timer.reset() }
+            Divider()
+            Button(timer.taskName.isEmpty ? "Set Task…" : "Task: \(timer.taskName)…") {
+                if let name = PetPrompt.taskName(timer.taskName) { timer.taskName = name }
+            }
+            Toggle("Strict Focus", isOn: $settings.strictFocus)
+            Divider()
+            Button("How Am I Doing?") { speech.say(history.summary()) }
+            Button("Open Timer") { MainWindow.show(tab: "timer") }
+            Button("Open Dashboard") { MainWindow.show(tab: "dashboard") }
             Divider()
             Button("Hide Mandor") { settings.showPet = false }
         }
@@ -190,21 +236,29 @@ struct PetView: View {
         timer.isRunning && timer.phase == .work ? distraction.current : nil
     }
 
+    private func blocked(at date: Date) -> Distraction? {
+        distraction.lastBlocked.flatMap { date.timeIntervalSince($0.since) < 4 ? $0 : nil }
+    }
+
     private func mood(at date: Date) -> PetMood {
         if cheering(at: date) { return .cheering }
-        if distracted != nil { return .annoyed }
+        if blocked(at: date) != nil || distracted != nil { return .annoyed }
         if timer.phase == .idle { return .sleeping }
         return timer.isRunning && timer.phase == .work ? .working : .resting
     }
 
     private func caption(at date: Date) -> String {
+        if let line = speech.current(at: date) { return line }
         if let completed = timer.lastCompletion, cheering(at: date) {
             return PetLines.pick(timer.phase == .work ? PetLines.breakDone : PetLines.focusDone, at: completed)
+        }
+        if let blocked = blocked(at: date) {
+            return PetLines.pick(PetLines.blocked, at: blocked.since, blocked.appName)
         }
         if let distracted {
             return PetLines.pick(PetLines.distracted, at: distracted.since, distracted.appName)
         }
-        if timer.phase == .idle { return "Double-click me" }
+        if timer.phase == .idle { return "Double-click to start\nRight-click for more" }
         return (timer.isRunning ? "" : "Paused ") + timeString(timer.remainingSeconds)
     }
 }
@@ -216,12 +270,14 @@ final class PetWindowController {
     // Kept here, not in @State: the Command Line Tools ship without the SwiftUI macro plugin.
     private var dragStart: (mouse: CGPoint, origin: CGPoint)?
 
-    init(timer: PomodoroTimer, settings: SettingsStore, distraction: DistractionWatcher) {
+    private let speech = PetSpeech()
+
+    init(timer: PomodoroTimer, settings: SettingsStore, history: HistoryManager, distraction: DistractionWatcher) {
         // receive(on:) defers the first value until the app is running, so no window is made during App.init.
         subscription = settings.$showPet.receive(on: DispatchQueue.main).sink { [weak self] show in
             guard let self else { return }
             if show {
-                self.makePanel(timer: timer, settings: settings, distraction: distraction).orderFrontRegardless()
+                self.makePanel(timer: timer, settings: settings, history: history, distraction: distraction).orderFrontRegardless()
             } else {
                 self.panel?.orderOut(nil)
             }
@@ -271,7 +327,7 @@ final class PetWindowController {
         return frame
     }
 
-    private func makePanel(timer: PomodoroTimer, settings: SettingsStore, distraction: DistractionWatcher) -> NSPanel {
+    private func makePanel(timer: PomodoroTimer, settings: SettingsStore, history: HistoryManager, distraction: DistractionWatcher) -> NSPanel {
         if let panel { return panel }
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 200, height: 170), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isOpaque = false
@@ -283,7 +339,9 @@ final class PetWindowController {
         panel.contentView = NSHostingView(rootView: PetView { [weak self] ended in self?.drag(ended: ended) }
             .environmentObject(timer)
             .environmentObject(settings)
-            .environmentObject(distraction))
+            .environmentObject(distraction)
+            .environmentObject(history)
+            .environmentObject(speech))
         let restored = panel.setFrameUsingName("MandorPet")
         panel.setFrameAutosaveName("MandorPet")
         var frame = panel.frame

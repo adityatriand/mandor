@@ -3,7 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject var timer: PomodoroTimer
     @EnvironmentObject var settings: SettingsStore
-    @AppStorage("Mandor.tab") private var tab = "timer"
+    @AppStorage(MainWindow.tabKey) private var tab = "timer"
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {

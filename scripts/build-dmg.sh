@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-$(cat VERSION)}"
 APP="dist/Mandor.app"
 rm -rf dist
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

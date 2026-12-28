@@ -4,7 +4,7 @@ For AI coding agents (and humans) contributing to Mandor. Read [README.md](READM
 
 ## What this project is
 
-A native macOS Pomodoro timer with a desktop pet (the foreman) that reacts to the timer and to distracting apps. Swift 5.9, SwiftUI + AppKit, macOS 14+, built with the Xcode Command Line Tools (Xcode is optional). Fully offline: no accounts, no servers, no analytics, and no third-party packages (`Package.swift` has one executable target and no dependencies).
+A native macOS Pomodoro timer with a desktop pet (the foreman) that reacts to the timer and to distracting apps. Swift 5.9, SwiftUI + AppKit, macOS 14+, built with the Xcode Command Line Tools (Xcode is optional). Offline except for Check for Updates, which the user starts: no accounts, no servers, no analytics, and no third-party packages (`Package.swift` has one executable target and no dependencies).
 
 ## Structure
 
@@ -12,9 +12,10 @@ A native macOS Pomodoro timer with a desktop pet (the foreman) that reacts to th
 Sources/Mandor/
   MandorApp.swift        App entry: wires all models once in init(), main Window, Settings, MenuBarExtra, --render-icon
   Models/                PomodoroTimer (phase state machine), SettingsStore (UserDefaults-backed preferences)
-  Services/              HistoryManager (history.json in Application Support), NotificationService, DistractionWatcher
+  Services/              HistoryManager (history.json in Application Support), NotificationService, DistractionWatcher, Updater (Drive version.txt)
   Views/                 ContentView, DashboardView (Swift Charts), SettingsView, PetView (foreman, PetWindowController, app icon)
-scripts/build-dmg.sh     Release build → Mandor.app → dist/Mandor.dmg
+scripts/build-dmg.sh     Release build → Mandor.app → dist/Mandor.dmg (version from VERSION)
+scripts/release.sh       Maintainer release: bump VERSION, build, publish to the Drive updates folder
 docs/                    README images (icon; screenshots go in docs/screenshots/)
 ```
 
@@ -48,9 +49,9 @@ There is no test target. Check changes by building and using the running app.
 - Do keep changes small and native; use Apple frameworks only.
 - Do test what you touched in the running app (two screens if it involves the pet).
 - Don't add Swift packages or other dependencies.
-- Don't commit `.build/` or anything else in `dist/`.
-- Don't edit `dist/Mandor.dmg` or bump the version; that's the maintainer's release step.
-- Don't add networking, telemetry or accounts. Data stays on the Mac.
+- Don't commit `.build/` or `dist/`.
+- Don't change `VERSION`, `scripts/release.sh` or the update file id; that's the maintainer's release step.
+- Don't add networking, telemetry or accounts. Data stays on the Mac. The only network call is Check for Updates, and only when the user asks.
 
 ## Branches and commits
 
@@ -64,4 +65,4 @@ Open against `main`. Keep it small and focused on one thing. Say what changed an
 
 ## Releases
 
-Maintainer only. Bumping the version, rebuilding and committing `dist/Mandor.dmg`, and publishing GitHub Releases are not part of a contribution. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Maintainer only. Bumping the version and publishing to the Drive updates folder are not part of a contribution. See [CONTRIBUTING.md](CONTRIBUTING.md).

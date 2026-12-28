@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @EnvironmentObject var settings: SettingsStore
     @EnvironmentObject var history: HistoryManager
+    @EnvironmentObject var updater: Updater
 
     var body: some View {
         Form {
@@ -42,6 +43,7 @@ struct SettingsView: View {
                     }
                 }
                 Button("Add App…") { addApps() }
+                Toggle("Strict focus: hide distracting apps during focus", isOn: $settings.strictFocus)
             } header: {
                 Text(settings.onlyFocusApps ? "Focus apps" : "Distracting apps")
             } footer: {
@@ -76,9 +78,19 @@ struct SettingsView: View {
             } header: {
                 Text("History")
             }
+            Section("Updates") {
+                LabeledContent("Version", value: Updater.currentVersion ?? "Development build")
+                HStack {
+                    Button(updater.busy ? "Checking…" : "Check for Updates") { updater.check() }
+                        .disabled(updater.busy)
+                    if let status = updater.status {
+                        Text(status).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
         }
         .formStyle(.grouped)
-        .frame(width: 440, height: 620)
+        .frame(width: 440, height: 680)
     }
 
     private func addApps() {

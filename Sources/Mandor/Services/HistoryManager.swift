@@ -56,6 +56,28 @@ final class HistoryManager: ObservableObject {
         try? data.write(to: fileURL)
     }
     
+    // One-glance summary for the pet's speech bubble: today, the last 7 days, and the top task.
+    func summary(now: Date = Date()) -> String {
+        let calendar = Calendar.current
+        let work = sessions.filter { $0.phase == PomodoroPhase.work.rawValue }
+        let weekStart = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) ?? now
+        let week = work.filter { $0.startDate >= weekStart }
+        guard !week.isEmpty else { return "No focus this week yet. Ayo mulai, Bos!" }
+        let today = week.filter { calendar.isDate($0.startDate, inSameDayAs: now) }
+        let byTask = Dictionary(grouping: week.filter { $0.task != nil }, by: { $0.task ?? "" })
+            .mapValues { $0.reduce(0) { $0 + $1.durationSeconds } }
+        var text = "Today: \(today.count) \(today.count == 1 ? "session" : "sessions"), \(Self.duration(today))\n7 days: \(Self.duration(week))"
+        if let top = byTask.max(by: { $0.value < $1.value })?.key {
+            text += " · top: \(top)"
+        }
+        return text
+    }
+
+    private static func duration(_ records: [SessionRecord]) -> String {
+        let minutes = records.reduce(0) { $0 + $1.durationSeconds } / 60
+        return minutes < 60 ? "\(minutes) min" : "\(minutes / 60)h \(minutes % 60)m"
+    }
+
     func exportJSON() -> String? {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .prettyPrinted

@@ -24,8 +24,8 @@ Run this way, outside an `.app` bundle, notifications fall back to a beep becaus
 ## Build the DMG
 
 ```sh
-./scripts/build-dmg.sh                 # → dist/Mandor.dmg
-VERSION=0.2.0 ./scripts/build-dmg.sh   # set the bundle version
+./scripts/build-dmg.sh                 # → dist/Mandor.dmg, version from the VERSION file
+VERSION=0.2.0 ./scripts/build-dmg.sh   # override the bundle version
 ```
 
 The script:
@@ -37,7 +37,23 @@ The script:
 
 It never installs into `/Applications`.
 
-Anyone can build the DMG locally to try a change. Publishing a release (bumping the version, committing `dist/Mandor.dmg`, uploading to GitHub Releases) is done by the maintainer only.
+Anyone can build the DMG locally to try a change. `dist/` is never committed.
+
+## Release
+
+> [!NOTE]
+> Maintainer only. Publishing needs write access to this repository and the Google Drive folder that serves updates. Contributors don't need this section.
+
+Installed copies update themselves: **Check for Updates** reads `version.txt` from the public "Mandor updates" Drive folder, downloads `Mandor-macos-aarch64.dmg`, swaps the app after Mandor quits, and reopens it (`Sources/Mandor/Services/Updater.swift`). `version.txt` is the version on the first line, then `macos-aarch64=<Drive file id of the DMG>`.
+
+```sh
+./scripts/release.sh                 # bump the patch, commit, push, build, upload with rclone, write version.txt
+./scripts/release.sh minor           # bump the minor (or major) instead
+./scripts/release.sh --manual        # same through the build, then copy the DMG and a version.txt sample into ~/Downloads
+./scripts/release.sh --finish        # after a manual upload: write version.txt with rclone, then delete dist/
+```
+
+The version lives in `VERSION`; the bump also updates the README badge and commits `Bump to x.y.z.`. The rclone remote is named `mandor`, rooted at the Drive folder. Replace files on Drive in place (Manage versions → Upload new version): a second copy gets a new id and breaks updates. `--manual` doesn't touch `version.txt`, so installed apps aren't offered the new version before the DMG is there.
 
 ## Notes
 
@@ -91,7 +107,7 @@ flowchart LR
    ```
    Test what you touched in the running app, on two screens if it involves the pet.
 
-Please don't commit `.build/`. Leave `dist/Mandor.dmg` alone too; it's rebuilt and committed when a version is cut.
+Please don't commit `.build/` or `dist/`, and don't change `VERSION`; versions are bumped by the release script.
 
 ## Pull requests
 

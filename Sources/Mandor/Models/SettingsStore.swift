@@ -3,7 +3,7 @@ import Combine
 
 final class SettingsStore: ObservableObject {
     // MARK: - Keys
-    private enum Key {
+    enum Key {
         static let workDuration = "Mandor.workDuration"
         static let shortBreakDuration = "Mandor.shortBreakDuration"
         static let longBreakDuration = "Mandor.longBreakDuration"
@@ -13,6 +13,7 @@ final class SettingsStore: ObservableObject {
         static let distractingApps = "Mandor.distractingApps"
         static let onlyFocusApps = "Mandor.onlyFocusApps"
         static let focusApps = "Mandor.focusApps"
+        static let strictFocus = "Mandor.strictFocus"
     }
     
     // MARK: - Published properties (in seconds/minutes)
@@ -45,6 +46,10 @@ final class SettingsStore: ObservableObject {
     @Published var focusApps: [String] {
         didSet { UserDefaults.standard.set(focusApps, forKey: Key.focusApps) }
     }
+    // During focus, a distracting app that comes to the front is hidden, not just complained about.
+    @Published var strictFocus: Bool {
+        didSet { UserDefaults.standard.set(strictFocus, forKey: Key.strictFocus) }
+    }
     
     init() {
         // Load stored values or fall back to defaults (seconds)
@@ -68,5 +73,6 @@ final class SettingsStore: ObservableObject {
         self.onlyFocusApps = defaults.bool(forKey: Key.onlyFocusApps)
         self.focusApps = defaults.stringArray(forKey: Key.focusApps)
             ?? ["ru.keepcoder.Telegram", "org.telegram.desktop", "com.apple.finder", "com.apple.Terminal", "com.microsoft.VSCode"]
+        self.strictFocus = defaults.bool(forKey: Key.strictFocus)
     }
 }
